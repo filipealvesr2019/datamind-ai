@@ -113,7 +113,7 @@
         <h1 id="page-title" class="text-lg font-bold text-slate-800">Dashboard Executivo</h1>
         <p id="page-subtitle" class="text-xs text-slate-500">Acompanhe métricas em tempo real e converse com os dados.</p>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200 font-medium">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
           Últimos 6 Meses
@@ -247,6 +247,31 @@
             <div class="p-2 text-indigo-600">
               <i data-lucide="message-square" class="w-5 h-5"></i>
             </div>
+            <!-- Seletor de Modelo do Gemini -->
+            <div class="relative shrink-0">
+              <button id="btn-modelo" onclick="alternarSeletorModelos(event)" title="Clique para trocar o modelo do Gemini" class="inline-flex items-center gap-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 font-medium transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span id="modelo-atual-nome" class="font-mono text-[11px] max-w-[150px] truncate">Carregando...</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+              </button>
+
+              <div id="seletor-modelos" class="hidden absolute left-0 bottom-full mb-2 w-96 max-w-[85vw] bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-slate-800">Modelo do Gemini</p>
+                    <p class="text-[11px] text-slate-500">Selecione o modelo usado pelo Analista IA.</p>
+                  </div>
+                  <button onclick="carregarModelos(true)" title="Atualizar lista de modelos" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition shrink-0">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="lista-modelos" class="max-h-80 overflow-y-auto scrollbar-thin p-2 space-y-1">
+                  <p class="text-xs text-slate-400 text-center py-4">Carregando modelos...</p>
+                </div>
+                <div id="modelos-aviso" class="hidden px-4 py-2.5 border-t border-slate-100 bg-amber-50 text-[11px] text-amber-800"></div>
+              </div>
+            </div>
+
             <input id="input-pergunta" type="text" placeholder="Pergunte aos seus dados (ex.: Qual o faturamento do último mês?)..." class="flex-1 text-sm bg-transparent border-0 focus:outline-none text-slate-800 placeholder-slate-400">
             <button id="btn-enviar" onclick="enviarPergunta()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition shadow-md shadow-indigo-600/20 disabled:opacity-50">
               <span>Perguntar</span>
@@ -301,7 +326,10 @@
     </div>
   </main>
 
+  <!-- Avisos flutuantes -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2"></div>
+
   <!-- Script da Aplicação -->
-  <script src="/js/app.js"></script>
+  <script src="/js/app.js?v=20261201b"></script>
 </body>
 </html>

@@ -23,11 +23,13 @@ try:
     from .intent_router import classificar_intencao
     from ..security.sql_guard import executar_consulta_segura
     from ..services.chart_builder import construir_especificacao_grafico
+    from ..services.model_catalog import obter_disponibilidade_em_cache, mensagem_modelo_indisponivel
 except (ImportError, ValueError):
     from agent.prompt import SYSTEM_PROMPT
     from agent.intent_router import classificar_intencao
     from security.sql_guard import executar_consulta_segura
     from services.chart_builder import construir_especificacao_grafico
+    from services.model_catalog import obter_disponibilidade_em_cache, mensagem_modelo_indisponivel
 
 
 def _extrair_texto(conteudo: Any) -> str:
@@ -111,6 +113,11 @@ class DataMindAgent:
 
         inicio = time.perf_counter()
 
+        # Modelo escolhido indisponível na API do Gemini: avisa sem tentar a chamada
+        modelo_disponivel, motivo_indisponivel = obter_disponibilidade_em_cache(self.model_name)
+        if modelo_disponivel is False:
+            return self._erro_modelo_indisponivel(inicio, motivo_indisponivel)
+
         # Modelos para tentar em cascata caso o primeiro falhe por cota (429) ou sobrecarga (503)
         modelos_candidatos = [self.model_name]
         for fallback in [
@@ -121,6 +128,11 @@ class DataMindAgent:
         ]:
             if fallback not in modelos_candidatos:
                 modelos_candidatos.append(fallback)
+
+        # Não insiste em modelos que o catálogo já marcou como indisponíveis
+        modelos_candidatos = [
+            m for m in modelos_candidatos if obter_disponibilidade_em_cache(m)[0] is not False
+        ]
 
         # 1. Intent Router: classifica a intenção e valida se há ambiguidade antes de acionar SQL
         decisao = classificar_intencao(
@@ -250,6 +262,11 @@ class DataMindAgent:
             except Exception as e:
                 ultimo_erro = e
                 erro_str = str(e)
+                # Modelo escolhido removido/desativado pela API: informa o usuário em vez de trocar em silêncio
+                if modelo_atual == self.model_name and any(cod in erro_str for cod in ("404", "NOT_FOUND")):
+                    return self._erro_modelo_indisponivel(
+                        inicio, "O modelo não foi encontrado na API do Gemini (pode ter sido descontinuado)."
+                    )
                 # Em caso de cota (429), sobrecarga temporária (503/500) ou modelo indisponível (404), tenta o próximo modelo
                 if any(cod in erro_str for cod in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "500", "404", "NOT_FOUND")):
                     continue
@@ -262,4 +279,14 @@ class DataMindAgent:
             "erro": "ERRO_AGENTE",
             "mensagem": f"Erro durante a execução do agente: {str(ultimo_erro)}",
             "tempo_ms": duracao_ms
+        }
+
+    def _erro_modelo_indisponivel(self, inicio: float, motivo: str = "") -> Dict[str, Any]:
+        """Resposta padronizada quando o modelo selecionado não pode ser usado."""
+        return {
+            "sucesso": False,
+            "erro": "MODELO_INDISPONIVEL",
+            "modelo": self.model_name,
+            "mensagem": mensagem_modelo_indisponivel(self.model_name, motivo),
+            "tempo_ms": round((time.perf_counter() - inicio) * 1000, 2)
         }

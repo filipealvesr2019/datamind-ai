@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from db.database import get_read_only_connection
 from agent.engine import DataMindAgent
+from services.model_catalog import listar_modelos, obter_modelo_atual, definir_modelo_atual
 from services.pdf_exporter import gerar_relatorio_pdf
 from services.chat_storage import (
     init_chat_tables,
@@ -43,8 +44,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Instância compartilhada do agente
-agent = DataMindAgent()
+# O agente é criado por requisição com o modelo selecionado pelo usuário
 
 # Diretórios
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
@@ -63,6 +63,10 @@ class PerguntaRequest(BaseModel):
 
 class NovaConversaRequest(BaseModel):
     titulo: Optional[str] = "Nova conversa"
+
+
+class SelecionarModeloRequest(BaseModel):
+    modelo: str
 
 
 class ExportarPDFRequest(BaseModel):
@@ -184,6 +188,7 @@ def conversar_com_dados(req: PerguntaRequest):
     else:
         conversa_id = criar_conversa()["id"]
 
+    agent = DataMindAgent(model_name=obter_modelo_atual())
     resultado = agent.responder(req.pergunta, historico=historico_dicts)
 
     if resultado.get("sucesso"):
@@ -199,6 +204,31 @@ def conversar_com_dados(req: PerguntaRequest):
 
     resultado["conversa_id"] = conversa_id
     return resultado
+
+
+# ==========================================
+# ENDPOINTS DE MODELOS DO GEMINI
+# ==========================================
+
+@app.get("/api/modelos")
+def api_listar_modelos(forcar: bool = False):
+    """Lista os modelos do Gemini com o status de disponibilidade e o modelo ativo."""
+    return listar_modelos(forcar=forcar)
+
+
+@app.get("/api/modelos/atual")
+def api_modelo_atual():
+    """Retorna o modelo atualmente selecionado para o Analista IA."""
+    return {"modelo_atual": obter_modelo_atual()}
+
+
+@app.post("/api/modelos/selecionar")
+def api_selecionar_modelo(req: SelecionarModeloRequest):
+    """Troca o modelo do Analista IA, recusando modelos indisponíveis."""
+    try:
+        return definir_modelo_atual(req.modelo)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
 
 
 # ==========================================

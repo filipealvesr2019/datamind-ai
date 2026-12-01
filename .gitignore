@@ -15,6 +15,9 @@ env/
 *.cert
 *service-account*.json
 
+# Estado local de configuração (modelo ativo)
+.modelo_atual.json
+
 # Bytecode e Cache do Python
 __pycache__/
 *.py[cod]
