@@ -44,7 +44,42 @@ function navegarPara(tela) {
     carregarAuditoria();
   }
 
+  fecharSidebar();
+  fecharPainelConversas();
   lucide.createIcons();
+}
+
+// ==========================================
+// MENU LATERAL E PAINEL DE CONVERSAS (MOBILE)
+// ==========================================
+function alternarSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar) return;
+
+  const abrir = sidebar.classList.contains('-translate-x-full');
+  sidebar.classList.toggle('-translate-x-full', !abrir);
+  overlay?.classList.toggle('hidden', !abrir);
+}
+
+function fecharSidebar() {
+  document.getElementById('sidebar')?.classList.add('-translate-x-full');
+  document.getElementById('sidebar-overlay')?.classList.add('hidden');
+}
+
+function alternarPainelConversas() {
+  const painel = document.getElementById('painel-conversas');
+  const overlay = document.getElementById('overlay-conversas');
+  if (!painel) return;
+
+  const abrir = painel.classList.contains('hidden');
+  painel.classList.toggle('hidden', !abrir);
+  overlay?.classList.toggle('hidden', !abrir);
+}
+
+function fecharPainelConversas() {
+  document.getElementById('painel-conversas')?.classList.add('hidden');
+  document.getElementById('overlay-conversas')?.classList.add('hidden');
 }
 
 // ==========================================
@@ -347,6 +382,7 @@ async function selecionarConversa(conversaId) {
 
     lucide.createIcons();
     await carregarListaConversas();
+    fecharPainelConversas();
     setTimeout(() => {
       chatContainer.scrollTop = chatContainer.scrollHeight;
     }, 120);
@@ -356,6 +392,7 @@ async function selecionarConversa(conversaId) {
 }
 
 function iniciarNovaConversa() {
+  fecharPainelConversas();
   conversaAtivaId = null;
   localStorage.removeItem('datamind_active_conversa_id');
   chatHistory = [];

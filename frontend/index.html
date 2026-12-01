@@ -65,7 +65,7 @@
   <!-- ============================================== -->
   <!-- SIDEBAR FIXA -->
   <!-- ============================================== -->
-  <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 shrink-0">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 shrink-0 transition-transform duration-200 -translate-x-full md:static md:inset-auto md:translate-x-0">
     <div>
       <!-- Logo -->
       <div class="h-16 flex items-center px-6 gap-3 border-b border-slate-800">
@@ -102,19 +102,27 @@
 
   </aside>
 
+  <!-- Overlay do menu lateral (mobile) -->
+  <div id="sidebar-overlay" onclick="fecharSidebar()" class="hidden fixed inset-0 bg-slate-900/50 z-30 md:hidden"></div>
+
   <!-- ============================================== -->
   <!-- CONTEÚDO PRINCIPAL -->
   <!-- ============================================== -->
-  <main class="flex-1 flex flex-col h-screen overflow-hidden">
+  <main class="flex-1 flex flex-col h-screen overflow-hidden min-w-0 w-full">
 
     <!-- Topbar -->
-    <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
-      <div>
-        <h1 id="page-title" class="text-lg font-bold text-slate-800">Dashboard Executivo</h1>
-        <p id="page-subtitle" class="text-xs text-slate-500">Acompanhe métricas em tempo real e converse com os dados.</p>
+    <header class="h-16 bg-white border-b border-slate-200 px-4 md:px-8 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="alternarSidebar()" title="Abrir menu" class="md:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-base md:text-lg font-bold text-slate-800 truncate">Dashboard Executivo</h1>
+          <p id="page-subtitle" class="text-xs text-slate-500 truncate">Acompanhe métricas em tempo real e converse com os dados.</p>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200 font-medium">
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200 font-medium">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
           Últimos 6 Meses
         </span>
@@ -122,7 +130,7 @@
     </header>
 
     <!-- Área de Telas Alternáveis -->
-    <div id="main-scroll-container" class="flex-1 overflow-y-auto scrollbar-thin p-6 flex flex-col min-h-0">
+    <div id="main-scroll-container" class="flex-1 overflow-y-auto scrollbar-thin p-4 md:p-6 flex flex-col min-h-0">
 
       <!-- ========================================== -->
       <!-- TELA 1: DASHBOARD DE BI -->
@@ -217,19 +225,27 @@
       <!-- ========================================== -->
       <!-- TELA 2: ANALISTA IA (CHAT + HISTÓRICO) -->
       <!-- ========================================== -->
-      <section id="view-chat" class="hidden flex flex-1 min-h-0 gap-4 pb-2">
+      <section id="view-chat" class="hidden flex flex-1 min-h-0 gap-4 pb-2 relative">
+
+        <!-- Overlay do painel de conversas (mobile) -->
+        <div id="overlay-conversas" onclick="fecharPainelConversas()" class="hidden md:hidden absolute inset-0 bg-slate-900/40 rounded-2xl z-10"></div>
 
         <!-- Painel Lateral de Histórico de Conversas -->
-        <aside class="w-64 lg:w-72 bg-white border border-slate-200 rounded-2xl flex flex-col shrink-0 overflow-hidden shadow-sm">
+        <aside id="painel-conversas" class="flex hidden md:flex absolute md:static inset-y-0 left-0 z-20 w-64 lg:w-72 bg-white border border-slate-200 rounded-2xl flex-col shrink-0 overflow-hidden shadow-sm">
           <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
               Conversas
             </span>
-            <button onclick="iniciarNovaConversa()" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              Nova
-            </button>
+            <div class="flex items-center gap-1">
+              <button onclick="iniciarNovaConversa()" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Nova
+              </button>
+              <button onclick="fecharPainelConversas()" title="Fechar conversas" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
           <div id="chat-history-list" class="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1">
             <p class="text-xs text-slate-400 text-center py-6">Carregando histórico...</p>
@@ -238,24 +254,36 @@
 
         <!-- Área Principal do Chat -->
         <div class="flex flex-col flex-1 min-w-0 min-h-0 space-y-3">
+          <!-- Ações do histórico (mobile) -->
+          <div class="md:hidden flex items-center gap-2 shrink-0">
+            <button onclick="alternarPainelConversas()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm">
+              <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
+              Conversas
+            </button>
+            <button onclick="iniciarNovaConversa()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-600 text-white shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Nova
+            </button>
+          </div>
+
           <!-- Área de Conversação -->
-          <div id="chat-messages" class="flex-1 bg-white border border-slate-200 rounded-2xl p-6 overflow-y-auto scrollbar-thin space-y-6">
+          <div id="chat-messages" class="flex-1 bg-white border border-slate-200 rounded-2xl p-4 md:p-6 overflow-y-auto scrollbar-thin space-y-6">
           </div>
 
           <!-- Barra de Entrada de Pergunta -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-3 shrink-0 shadow-sm flex items-center gap-3">
-            <div class="p-2 text-indigo-600">
+          <div class="bg-white border border-slate-200 rounded-2xl p-2 sm:p-3 shrink-0 shadow-sm flex items-center gap-2 sm:gap-3">
+            <div class="p-1.5 sm:p-2 text-indigo-600 hidden sm:block">
               <i data-lucide="message-square" class="w-5 h-5"></i>
             </div>
             <!-- Seletor de Modelo do Gemini -->
             <div class="relative shrink-0">
               <button id="btn-modelo" onclick="alternarSeletorModelos(event)" title="Clique para trocar o modelo do Gemini" class="inline-flex items-center gap-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 font-medium transition">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
-                <span id="modelo-atual-nome" class="font-mono text-[11px] max-w-[150px] truncate">Carregando...</span>
+                <span id="modelo-atual-nome" class="font-mono text-[11px] max-w-[72px] sm:max-w-[150px] truncate">Carregando...</span>
                 <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
               </button>
 
-              <div id="seletor-modelos" class="hidden absolute left-0 bottom-full mb-2 w-96 max-w-[85vw] bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+              <div id="seletor-modelos" class="hidden absolute left-0 bottom-full mb-2 w-72 sm:w-96 max-w-[85vw] bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
                 <div class="px-4 py-3 border-b border-slate-100 flex items-start justify-between gap-2">
                   <div>
                     <p class="text-xs font-bold text-slate-800">Modelo do Gemini</p>
@@ -272,9 +300,9 @@
               </div>
             </div>
 
-            <input id="input-pergunta" type="text" placeholder="Pergunte aos seus dados (ex.: Qual o faturamento do último mês?)..." class="flex-1 text-sm bg-transparent border-0 focus:outline-none text-slate-800 placeholder-slate-400">
-            <button id="btn-enviar" onclick="enviarPergunta()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition shadow-md shadow-indigo-600/20 disabled:opacity-50">
-              <span>Perguntar</span>
+            <input id="input-pergunta" type="text" placeholder="Pergunte aos seus dados (ex.: Qual o faturamento do último mês?)..." class="flex-1 min-w-0 text-sm bg-transparent border-0 focus:outline-none text-slate-800 placeholder-slate-400">
+            <button id="btn-enviar" onclick="enviarPergunta()" class="px-3 sm:px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition shadow-md shadow-indigo-600/20 disabled:opacity-50 shrink-0">
+              <span class="hidden sm:inline">Perguntar</span>
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
           </div>
@@ -330,6 +358,6 @@
   <div id="toast-container" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2"></div>
 
   <!-- Script da Aplicação -->
-  <script src="/js/app.js?v=20261201b"></script>
+  <script src="/js/app.js?v=20261201f"></script>
 </body>
 </html>
